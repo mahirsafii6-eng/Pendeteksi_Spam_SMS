@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pendeteksi SMS Spam</title>
+
+    <!--bootstrap-->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+
+
+    <!--nambahi style css-->
+    <style>
+        :root {
+            --kuning: #FFD93D; --hitam: #17130A; --krem: #FFFBE6;
+            --merah: #B3261E; --pink: #FFE0DD; --mint: #8EDDB8; --mint-muda: #D5F2E3;
+        }
+        html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+        body { background: var(--kuning); color: var(--hitam); font-family: 'Inter', system-ui, sans-serif; }
+        .judul { font-family: 'Space Grotesk', sans-serif; }
+        .teks-redup { color: #4A4533; }
+
+        .kartu { background: #fff; border: 3px solid var(--hitam); border-radius: 16px; box-shadow: 6px 6px 0 var(--hitam); }
+        .kartu-besar { box-shadow: 8px 8px 0 var(--hitam); }
+        .pil { display: inline-block; padding: 4px 12px; border: 2px solid var(--hitam); border-radius: 999px;
+               background: #fff; font-size: .78rem; font-weight: 600; color: var(--hitam); }
+        .pil-pink { background: var(--pink); }
+        .pil-mint { background: var(--mint-muda); }
+        button.pil { cursor: pointer; }
+
+        .btn-gelap, .btn-putih { border: 2px solid var(--hitam); border-radius: 10px; font-weight: 600; padding: .7rem 1.6rem; }
+        .btn-gelap { background: var(--hitam); color: var(--kuning); }
+        .btn-gelap:hover { background: #000; color: var(--kuning); border-color: #000; }
+        .btn-putih { background: #fff; color: var(--hitam); }
+        .btn-putih:hover { background: var(--krem); color: var(--hitam); }
+
+        .navbar-atas { background: var(--kuning); border-bottom: 2px solid var(--hitam); }
+        .navbar-atas .nav-link { color: var(--hitam); font-weight: 500; }
+        .logo-kotak { width: 32px; height: 32px; border-radius: 8px; background: var(--hitam); color: var(--kuning);
+                      display: inline-flex; align-items: center; justify-content: center; }
+
+        .hero { position: relative; overflow: hidden; border-bottom: 2px solid var(--hitam); }
+        .dekor { position: absolute; z-index: 0; }
+        .dekor-lingkaran { width: 200px; height: 200px; border-radius: 50%; background: #fff; border: 3px solid var(--hitam); left: -60px; bottom: -80px; }
+        .dekor-kotak { width: 70px; height: 70px; border-radius: 14px; background: var(--hitam); right: 30px; top: 30px; transform: rotate(14deg); }
+        .hero .container { position: relative; z-index: 1; }
+        .judul-hero { font-size: clamp(2.6rem, 6vw, 3.4rem); line-height: 1.1; }
+        .miring-kanan { transform: rotate(2deg); }
+        .miring-kiri { transform: rotate(-2deg); }
+        .ikon-bulat { width: 44px; height: 44px; flex: none; border: 2px solid var(--hitam); border-radius: 50%; color: #fff; }
+        .ikon-kotak { width: 44px; height: 44px; border: 2px solid var(--hitam); border-radius: 12px; font-size: 1.2rem; }
+
+        .bar { height: 12px; border: 2px solid var(--hitam); border-radius: 7px; background: var(--krem); overflow: hidden; }
+        .bar > div { height: 100%; }
+
+        .bagian-krem { background: var(--krem); border-top: 2px solid var(--hitam); border-bottom: 2px solid var(--hitam); }
+        .kutipan { border: 2px dashed var(--hitam); border-radius: 10px; background: var(--pink); padding: .6rem .8rem; font-size: .85rem; }
+
+        .kotak-input, .kotak-input:focus { background: var(--krem); border: 2px solid var(--hitam); box-shadow: none; border-radius: 10px; }
+        .hasil-spam { background: var(--pink); }
+        .hasil-ham  { background: var(--mint-muda); }
+        .badge-spam { background: #B3261E; }
+        .badge-ham  { background: #1B7F5C; }
+        .isi-spam   { background: #B3261E; }
+        .isi-ham    { background: #1B7F5C; }
+        .bar-hasil  { background: #fff; }
+    </style>
+
+</head>
+<body>
+
+<!-- navbar -->
+<nav class="navbar navbar-expand-md navbar-atas sticky-top">
+    <div class="container">
+        <a class="navbar-brand judul fw-bold d-flex align-items-center gap-2" href="#beranda">
+            SMS Spam Detector
+        </a>
+        <button class="navbar-toggler border-2 border-dark" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-label="Menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="menu">
+            <ul class="navbar-nav mx-auto gap-md-3">
+                <li class="nav-item"><a class="nav-link" href="#beranda">Beranda</a></li>
+                <li class="nav-item"><a class="nav-link" href="#fitur">Fitur</a></li>
+                <li class="nav-item"><a class="nav-link" href="#tips">Tips</a></li>
+                <li class="nav-item"><a class="nav-link" href="#deteksi">Deteksi</a></li>
+            </ul>
+            <a href="#deteksi" class="btn btn-gelap py-2 px-4">Coba Sekarang</a>
+        </div>
+    </div>
+</nav>
+
+<!-- header -->
+<header id="beranda" class="hero py-5">
+
+    <div class="dekor dekor-lingkaran"></div>
+    <div class="dekor dekor-kotak d-none d-md-block"></div>
+    <div class="container py-lg-4">
+        <div class="row align-items-center g-5">
+
+            <!--bagian cek dulu-->
+            <div class="col-lg-6">
+                <span class="pil mb-3">Pendeteksi SMS spam</span>
+                <h1 class="judul fw-bold judul-hero mb-3">Cek dulu,<br>baru klik.</h1>
+                <p class="fs-5 mb-4" style="max-width: 420px;">Tempel SMS atau pesan dalam bahasa inggris yang mencurigakan dan lihat apakah itu HAM atau SPAM dalam sekejap.</p>
+                <div class="d-flex flex-wrap gap-2 mb-4">
+                    <a href="#deteksi" class="btn btn-gelap">Mulai Cek</a>
+                    <a href="#fitur" class="btn btn-putih">Lihat Fitur</a>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="pil">Gratis</span><span class="pil">Tanpa daftar</span><span class="pil">Hasil instan</span>
+                </div>
+            </div>
+
+            <!--bagian card duo ham dan spam-->
+            <div class="col-lg-6">
+                <div class="d-flex flex-column gap-4 mx-auto" style="max-width: 420px;">
+
+                    <!--card unknown sender-->
+                    <div class="kartu miring-kanan p-3 d-flex align-items-center gap-3" style="background: var(--pink);">
+                        <span class="ikon-bulat d-flex align-items-center justify-content-center judul fw-bold fs-5" style="background: var(--merah);">!</span>
+                        <div class="flex-grow-1">
+                            <div class="fw-semibold small">Unknown sender</div>
+                            <div class="small teks-redup">Congratulations! You have won a £1000 prize. Click this link now…</div>
+                        </div>
+                        <span class="badge rounded-pill judul" style="background: var(--merah);">SPAM</span>
+                    </div>
+
+                    <!--card rudi-->
+                    <div class="kartu miring-kiri p-3 d-flex align-items-center gap-3" style="background: var(--mint-muda);">
+                        <span class="ikon-bulat d-flex align-items-center justify-content-center judul fw-bold fs-5" style="background: #1B7F5C;">✓</span>
+                        <div class="flex-grow-1">
+                            <div class="fw-semibold small">Rudi (Campus)</div>
+                            <div class="small teks-redup">Class starts at 9 tomorrow, don't be late.</div>
+                        </div>
+                        <span class="badge rounded-pill judul" style="background: #1B7F5C;">HAM</span>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+</header>
+
+<!-- bagian penjelasan fitur -->
+<section id="fitur" class="py-5">
+    <div class="container py-3">
+
+        
+        <div class="text-center mb-5">
+            <h2 class="judul fw-bold">Memperkenalkan fitur yang siap bantu kamu memahami hasilnya</h2>
+            <p class="teks-redup mb-0">Tiga hal praktis yang kamu dapat setiap kali mengecek pesan.</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="kartu h-100 p-4">
+                    <span class="ikon-kotak d-flex align-items-center justify-content-center judul fw-bold mb-3" style="background: var(--kuning);">%</span>
+                    <h3 class="judul fw-bold fs-5">Skor Keyakinan</h3>
+                    <p class="small teks-redup">Setiap hasil disertai persentase, jadi kamu tahu seberapa yakin detektornya.</p>
+                    <div class="bar"><div style="width: 96%; background: var(--merah);"></div></div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="kartu h-100 p-4">
+                    <span class="ikon-kotak d-flex align-items-center justify-content-center judul fw-bold mb-3" style="background: #FF7A6B;">+</span>
+                    <h3 class="judul fw-bold fs-5">Contoh Cepat</h3>
+                    <p class="small teks-redup">Satu klik untuk mengisi contoh SPAM atau HAM, cocok buat mencoba.</p>
+                    <span class="pil pil-pink">Contoh SPAM</span> <span class="pil pil-mint">Contoh HAM</span>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="kartu h-100 p-4">
+                    <span class="ikon-kotak d-flex align-items-center justify-content-center judul fw-bold mb-3" style="background: var(--krem);">◐</span>
+                    <h3 class="judul fw-bold fs-5">Rasio SPAM vs HAM</h3>
+                    <p class="small teks-redup">Lihat perbandingan pesan aman dan berbahaya lewat satu bar warna.</p>
+                    <div class="bar d-flex"><div style="width: 50%; background: var(--merah);"></div><div style="width: 50%; background: var(--mint);"></div></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- bagian tips -->
+<section id="tips" class="bagian-krem py-5">
+    <div class="container py-3">
+
+        <div class="text-center mb-5">
+            <h2 class="judul fw-bold">Kenali ciri ciri SMS SPAM</h2>
+            <p class="teks-redup mb-0">Tiga tanda yang paling sering muncul di SMS penipuan.</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4"><div class="kartu h-100 p-4">
+                <div class="judul fw-bold small mb-1" style="color: var(--merah);">TANDA 1</div>
+                <h3 class="judul fw-bold fs-5">Iming-iming hadiah</h3>
+                <div class="kutipan">“You have won a £1000 cash prize!”</div>
+            </div></div>
+            <div class="col-md-4"><div class="kartu h-100 p-4">
+                <div class="judul fw-bold small mb-1" style="color: var(--merah);">TANDA 2</div>
+                <h3 class="judul fw-bold fs-5">Link mencurigakan</h3>
+                <div class="kutipan">“Click bit.ly/claim to verify your account.”</div>
+            </div></div>
+            <div class="col-md-4"><div class="kartu h-100 p-4">
+                <div class="judul fw-bold small mb-1" style="color: var(--merah);">TANDA 3</div>
+                <h3 class="judul fw-bold fs-5">Nada mendesak</h3>
+                <div class="kutipan">“URGENT! Your account will be blocked in 1 hour!”</div>
+            </div></div>
+        </div>
+
+    </div>
+</section>
+
+<!-- cek spam/ham -->
+<section id="deteksi" class="py-5">
+    <div class="container py-3">
+
+        <div class="text-center mb-5">
+            <h2 class="judul fw-bold">Coba sekarang deteksi SMS kamu</h2>
+            <p class="teks-redup mb-0">Tempel pesan, lalu tekan Cek Pesan.</p>
+        </div>
+
+        <div class="kartu kartu-besar p-4 mx-auto" style="max-width: 540px;">
+
+            <form method="POST" action="/#deteksi">
+                <label for="message" class="visually-hidden">Isi pesan</label>
+                <textarea class="form-control kotak-input p-3 mb-3" id="message" name="message" rows="3"
+                    placeholder="Ketik atau Tempelkan Pesan anda dalam bahasa inggris disini..." required>{{ input_text }}</textarea>
+
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3 small teks-redup">
+                    <span>Coba contoh:</span>
+                    <button type="button" class="pil pil-pink" onclick="isiContoh(0)">Contoh SPAM</button>
+                    <button type="button" class="pil pil-mint" onclick="isiContoh(1)">Contoh HAM</button>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-gelap flex-grow-1">Cek Pesan</button>
+                    <a href="/?baru#deteksi" class="btn btn-putih">Bersihkan</a>
+                </div>
+            </form>
+
+            {% if prediction %}
+            {% set jenis = 'spam' if prediction == 'SPAM' else 'ham' %}
+            <div class="mt-3 p-3 rounded-3 border border-2 border-dark hasil-{{ jenis }}" aria-live="polite">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="badge rounded-pill judul fs-5 px-3 py-2 badge-{{ jenis }}">{{ prediction }}</span>
+                        <span class="small teks-redup">{{ 'Pesan terdeteksi spam' if prediction == 'SPAM' else 'Pesan normal / aman' }}</span>
+                    </div>
+                    <div class="text-end">
+                        <div class="small teks-redup">Keyakinan</div>
+                        <div class="judul fw-bold fs-4 lh-1">{{ confidence }}%</div>
+                    </div>
+                </div>
+                <div class="bar bar-hasil mt-3"><div class="isi-{{ jenis }}" data-lebar="{{ confidence }}"></div></div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    const contoh = [
+        "FREE entry to win £1000 cash! Click here now to claim your prize!",
+        "Hey, are we still meeting at the library at 3 PM today?"
+    ];
+    function isiContoh(i) { document.getElementById('message').value = contoh[i]; }
+    document.querySelectorAll('[data-lebar]').forEach(function (el) { el.style.width = el.dataset.lebar + '%'; });
+</script>
+
+</body>
+</html>
